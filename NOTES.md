@@ -84,7 +84,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ---
 
-## Réponses aux questions de réflexion
+## Réponses aux questions de réflexion ETU5007
 
 ### Niveau 1
 

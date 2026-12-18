@@ -22,7 +22,6 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
     $donnees = Flight::request()->data->getData();
@@ -37,7 +36,7 @@ Flight::route('POST /reserver', function () {
     $message = null;
     $type = 'erreur';
 
-    // R1 : vérifier les champs et l'existence du menu.
+    // R1 : vérification les champs et l'existence du menu.
     $menuStmt = $pdo->prepare('SELECT code FROM menus WHERE code = :code');
     $menuStmt->execute([':code' => $menu]);
     if (mb_strlen($client, 'UTF-8') < 1 || mb_strlen($client, 'UTF-8') > 40
