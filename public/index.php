@@ -79,12 +79,27 @@ Flight::route('POST /reserver', function () {
             if (!$disponible) {
                 $message = 'R4 : capacité quotidienne de 120 couverts dépassée.';
             } else {
+                // R5-R7 : repas × prix, majoration express, remise groupe, arrondi supérieur.
+                $jours = (int) $debut->diff($fin)->format('%a') + 1;
+                $repas = $couverts * $jours;
+                $prixStmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+                $prixStmt->execute([':code' => $menu]);
+                $montant = $repas * (int) $prixStmt->fetchColumn();
+                $ecart = (int) (new DateTime($dateJour))->diff($debut)->format('%r%a');
+                if ($ecart >= 2 && $ecart <= 4) {
+                    $montant += intdiv($montant, 10);
+                }
+                if ($repas >= 100) {
+                    $montant -= intdiv($montant, 10);
+                }
+                $montant = intdiv($montant + 99, 100) * 100;
+
                 $insert = $pdo->prepare("INSERT INTO reservations
                     (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-                    VALUES (:client, :menu, :couverts, :debut, :fin, 0, 'confirmee', :date_jour)");
+                    VALUES (:client, :menu, :couverts, :debut, :fin, :montant, 'confirmee', :date_jour)");
                 $insert->execute([':client' => $client, ':menu' => $menu, ':couverts' => $couverts,
-                    ':debut' => $debutTexte, ':fin' => $finTexte, ':date_jour' => $dateJour]);
-                $message = 'Réservation confirmée.';
+                    ':debut' => $debutTexte, ':fin' => $finTexte, ':montant' => $montant, ':date_jour' => $dateJour]);
+                $message = 'Réservation confirmée — montant : ' . number_format($montant, 0, '', ' ') . ' Ar.';
                 $type = 'succes';
             }
         }
@@ -94,6 +109,46 @@ Flight::route('POST /reserver', function () {
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
         'message' => $message, 'type' => $type, 'saisie' => $saisie, 'dateJour' => $dateJour,
+    ]);
+});
+
+// R8 : annulation et remboursement calculés à partir de la date fournie.
+Flight::route('POST /annuler/@id', function (string $id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $dateJour = (string) ($donnees['date_jour'] ?? '');
+    $message = null;
+    $type = 'erreur';
+    $dateValide = static function (string $texte): bool {
+        $date = DateTime::createFromFormat('!Y-m-d', $texte);
+        return $date !== false && $date->format('Y-m-d') === $texte;
+    };
+
+    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    $reservation = $stmt->fetch();
+    if (!$dateValide($dateJour) || $reservation === false || $reservation['statut'] !== 'confirmee') {
+        $message = 'R8 : date, numéro ou statut de réservation invalide.';
+    } else {
+        $debut = new DateTime($reservation['date_debut']);
+        $ecart = (int) (new DateTime($dateJour))->diff($debut)->format('%r%a');
+        if ($ecart < 0) {
+            $message = 'R8 : la réservation a déjà commencé.';
+        } else {
+            $pourcentage = $ecart >= 7 ? 100 : ($ecart >= 3 ? 50 : 0);
+            $remboursement = intdiv((int) $reservation['montant'] * $pourcentage, 100);
+            $update = $pdo->prepare("UPDATE reservations SET statut = 'annulee', date_annulation = :date,
+                remboursement = :remboursement WHERE id = :id AND statut = 'confirmee'");
+            $update->execute([':date' => $dateJour, ':remboursement' => $remboursement, ':id' => $id]);
+            $message = 'R8 : réservation annulée — remboursement : ' . number_format($remboursement, 0, '', ' ') . ' Ar.';
+            $type = 'succes';
+        }
+    }
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message, 'type' => $type, 'saisie' => [], 'dateJour' => $dateJour,
     ]);
 });
 
