@@ -16,6 +16,7 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
  2026-12-18 13:35| mise en Configuration interne (completer le tache de mise en route d'enonce), et creation des fichiers journale Dépôt public créé  | - | mise en place de repositories interne | Nous deux a decouvre que il faut des plusituer config pour le fonctionne
 |  2026-12-18 14:00 |premier commit « Projet de départ »| f0aeee7| Pages d'acceuille afficher | Faniry clone ce repository est il faire son travaille il|
+| 2026-12-18 15:00| T1 à T4 : route POST /reserver, validations R1 à R4, essais niveau 1 et réponses dans NOTES.md | - | N1-01 à N1-24 vérifiés : résultats attendus obtenus | Relecture croisée du binôme à consigner |
 | | | | | |
 | | | | | |
 

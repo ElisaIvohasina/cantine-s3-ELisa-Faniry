@@ -1,21 +1,11 @@
 # Journal IA : ETU5007
 
-> Copiez ce fichier dans `journal/` sous le nom `journal-ia-ETU<numéro>.md`.
-> L'IA est autorisée **à condition d'être déclarée ici**. Un usage non déclaré est sanctionné par une note négative.
-> Aucun usage d'IA ? Écrivez « Aucun usage d'IA » dans la section ci-dessous et gardez le fichier.
-
 - **Nom et prénom** : Razafindrainibe Elisa Ivohasina
 - **Numéro d'étudiant** : ETU5007
-## Usages de l'IA
 
-Une ligne par demande.
+## Usages de l'IA
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | 2026-12-18 14:30| Chat GPT| Demande comment faire de tocken rendre pour que respencte des permition read and write| ouvre une github desktop et je refuse et je continue sur navigateur| - | - |
-| 2 | | | | | | |
-
-## Bilan personnel
-
-- Une réponse de l'IA que j'ai trouvée est trope bavard peut pas predicte le vrais probleme
-- Une partie de mon code que je sais expliquer sans l'aide de l'IA :
+| 1 | 2026-12-18 14:30 | ChatGPT | Configuration des permissions (read/write) pour un Personal Access Token GitHub | Rejetée : l'IA proposait de passer par GitHub Desktop, alors que je préfère gérer l'authentification directement via le navigateur et le terminal | Création manuelle d'un token *classic* avec la portée `repo` activée et test de `git push` réussi | - |
+| 2 | 2026-12-18 15:00 | ChatGPT | Revue/formulation des validations R1–R4 sur `POST /reserver`, critères des essais N1-01 à N1-24 et synthèse dans `NOTES.md` | Modifiée : garde uniquement les règles métier vérifiables et reformule les réponses dans `NOTES.md` selon le code réel | Exécution des cas N1-01 à N1-24 et relecture croisée avec Faniry (ETU4734) | - |

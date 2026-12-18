@@ -88,9 +88,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur améliorent la saisie, mais ne sont pas une protection suffisante : une requête peut être envoyée sans passer par le formulaire ou être modifiée. Le serveur doit donc vérifier lui-même les valeurs reçues.
+2. La disponibilité R4 additionne uniquement les lignes dont `statut = 'confirmee'` dans la requête SQL. Si le filtre est oublié, les réservations annulées de Mme Hanta occuperaient encore des places et le site pourrait refuser à tort une nouvelle réservation.
+3. L'ordre fixe garantit que le premier message est prévisible et que les règles prioritaires sont traitées d'abord. Par exemple, un nom vide avec une date impossible viole R1 et R2 : R1 s'affiche car elle est vérifiée en premier.
 
 ### Niveau 2
 
